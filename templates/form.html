@@ -1,0 +1,966 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HerbalCare - Herbal Recommendation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: #294634;
+            background:
+                radial-gradient(circle at 8% 8%, #d9f2dc 0, transparent 28%),
+                radial-gradient(circle at 92% 15%, #ffe9b5 0, transparent 27%),
+                radial-gradient(circle at 50% 100%, #dff4e5 0, transparent 30%),
+                linear-gradient(135deg, #fffaf0, #eef8ef, #f7fff7);
+            overflow-x: hidden;
+        }
+
+        .leaf {
+            position: fixed;
+            font-size: 28px;
+            opacity: .25;
+            pointer-events: none;
+            animation: floatLeaf 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .leaf.one {
+            top: 12%;
+            left: 4%;
+        }
+
+        .leaf.two {
+            top: 70%;
+            right: 5%;
+            animation-delay: 1.5s;
+        }
+
+        .leaf.three {
+            bottom: 8%;
+            left: 12%;
+            animation-delay: 3s;
+        }
+
+        .leaf.four {
+            top: 36%;
+            right: 4%;
+            animation-delay: 4s;
+        }
+
+        @keyframes floatLeaf {
+            0%, 100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-16px) rotate(8deg);
+            }
+        }
+
+        .container {
+            width: min(1050px, 92%);
+            margin: auto;
+            padding: 25px 0 45px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 42px;
+            animation: fadeDown .7s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 23px;
+            font-weight: bold;
+            color: #245b38;
+        }
+
+        .brand span {
+            padding: 10px 13px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #d8f1da, #fff0c4);
+            box-shadow: 0 8px 22px rgba(47, 91, 57, .13);
+        }
+
+        .language-box {
+            padding: 8px 12px;
+            border: 1px solid #d1e3d2;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .78);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 18px rgba(50, 90, 55, .07);
+        }
+
+        .language-box select {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #315c3d;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hero {
+            max-width: 780px;
+            margin: auto;
+            text-align: center;
+            animation: fadeUp .8s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #e1f5e2, #fff0c5);
+            color: #46734d;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 5px 16px rgba(75, 110, 75, .08);
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1.1;
+            margin-bottom: 15px;
+            background: linear-gradient(
+                90deg,
+                #205d38,
+                #5a9b61,
+                #b18435
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: #637568;
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .form-card {
+            max-width: 840px;
+            margin: 35px auto 0;
+            padding: 30px;
+            border: 1px solid rgba(207, 226, 210, .9);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, .84);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 55px rgba(49, 87, 55, .14);
+            animation: fadeUp 1s ease;
+        }
+
+        .form-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 23px;
+            color: #2c643d;
+        }
+
+        .form-title span {
+            font-size: 25px;
+        }
+
+        .form-title h2 {
+            font-size: 21px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 19px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #36573f;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #d2e2d4;
+            border-radius: 12px;
+            outline: none;
+            background: #fbfffb;
+            color: #294634;
+            font-size: 14px;
+            transition: .25s ease;
+        }
+
+        input::placeholder {
+            color: #9aa99e;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #76a879;
+            box-shadow: 0 0 0 4px rgba(99, 155, 106, .12);
+            transform: translateY(-1px);
+        }
+
+        select:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            background: #edf1ed;
+            border-color: #d7ded7;
+        }
+
+        .quick-title {
+            margin-top: 4px;
+            color: #58705c;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .quick-symptoms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-symptoms button {
+            border: 1px solid #cfe2d1;
+            padding: 8px 11px;
+            border-radius: 22px;
+            background: linear-gradient(
+                135deg,
+                #f0faf1,
+                #fff8e5
+            );
+            color: #45654b;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .22s ease;
+        }
+
+        .quick-symptoms button:hover {
+            transform: translateY(-2px);
+            border-color: #82ae85;
+            box-shadow: 0 6px 14px rgba(55, 99, 60, .13);
+        }
+
+        .quick-symptoms button.active {
+            border-color: #6e9e72;
+            background: linear-gradient(
+                135deg,
+                #dcefdc,
+                #ffedbd
+            );
+            color: #285b37;
+            box-shadow: 0 5px 13px rgba(58, 104, 64, .13);
+        }
+
+        .disabled-note {
+            display: none;
+            color: #8b938c;
+            font-size: 11px;
+        }
+
+        .disabled-note.show {
+            display: block;
+        }
+
+        .submit-area {
+            margin-top: 26px;
+            text-align: center;
+        }
+
+        .submit-btn {
+            border: 0;
+            padding: 14px 31px;
+            border-radius: 15px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #2e7145,
+                    #66a75e,
+                    #bd9140
+                );
+            background-size: 180% 180%;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 11px 27px rgba(48, 105, 61, .22);
+            transition: .25s ease;
+            animation: gradientMove 5s ease infinite;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 31px rgba(48, 105, 61, .29);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .note {
+            margin-top: 19px;
+            padding: 14px 17px;
+            border-radius: 14px;
+            background: linear-gradient(
+                135deg,
+                #eef8ee,
+                #fff8e6
+            );
+            color: #637267;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #829086;
+            font-size: 12px;
+            animation: fadeUp 1.2s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gradientMove {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                margin-bottom: 30px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 22px;
+                border-radius: 21px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .container {
+                width: 94%;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .language-box {
+                padding: 7px 9px;
+                font-size: 12px;
+            }
+
+            .quick-symptoms button {
+                padding: 7px 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="leaf one">🍃</div>
+    <div class="leaf two">🌿</div>
+    <div class="leaf three">🍃</div>
+    <div class="leaf four">🌱</div>
+
+    <div class="container">
+
+        <header>
+            <div class="brand">
+                <span>🌿</span>
+                <div>HerbalCare</div>
+            </div>
+
+            <div class="language-box">
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="badge" id="badge">
+                ✦ Personalized Herbal Guidance
+            </div>
+
+            <h1 id="heroTitle">
+                Find the Right Herbal Information
+            </h1>
+
+            <p id="heroText">
+                Tell us about your health concern and symptoms.
+                Our system will find plants with relevant uses from
+                the herbal knowledge database.
+            </p>
+        </section>
+
+        <form
+            class="form-card"
+            action="/recommend"
+            method="POST"
+        >
+
+            <div class="form-title">
+                <span>🌱</span>
+                <h2 id="formTitle">
+                    Tell Us About Yourself
+                </h2>
+            </div>
+
+            <div class="grid">
+
+                <div class="field full">
+                    <label
+                        for="health_problem"
+                        id="healthLabel"
+                    >
+                        🩺 Health Concern
+                    </label>
+
+                    <input
+                        type="text"
+                        id="health_problem"
+                        name="health_problem"
+                        placeholder="Example: cold, cough, digestion..."
+                        required
+                    >
+                </div>
+
+                <div class="field full">
+                    <label
+                        for="symptoms"
+                        id="symptomsLabel"
+                    >+++++++++++++++
+                        🤧 Symptoms
+                    </label>
+
+                    <input
+                        type="text"
+                        id="symptoms"
+                        name="symptoms"
+                        placeholder="Describe your symptoms"
+                    >
+
+                    <div
+                        class="quick-title"
+                        id="quickTitle"
+                    >
+                        ⚡ Quick Symptoms
+                    </div>
+
+                    <div class="quick-symptoms">
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Cold', this)"
+                        >
+                            🤧 Cold
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Cough', this)"
+                        >
+                            😷 Cough
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Fever', this)"
+                        >
+                            🤒 Fever
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Nausea', this)"
+                        >
+                            🤢 Nausea
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Gas', this)"
+                        >
+                            💨 Gas
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Bloating', this)"
+                        >
+                            🎈 Bloating
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Indigestion', this)"
+                        >
+                            🍽️ Indigestion
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Stress', this)"
+                        >
+                            😌 Stress
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Poor Sleep', this)"
+                        >
+                            😴 Poor Sleep
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="addSymptom('Skin Irritation', this)"
+                        >
+                            🧴 Skin Irritation
+                        </button>
+                        <button
+                            type="button"
+                            onclick="addSymptom('Dizziness',this)"
+                        >
+                            🤕 Dizziness
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label
+                        for="age"
+                        id="ageLabel"
+                    >
+                        🎂 Age
+                    </label>
+
+                    <input
+                        type="number"
+                        id="age"
+                        name="age"
+                        min="1"
+                        max="120"
+                        placeholder="Enter your age"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label
+                        for="gender"
+                        id="genderLabel"
+                    >
+                        👤 Gender
+                    </label>
+
+                    <select
+                        id="gender"
+                        name="gender"
+                        required
+                    >
+                        <option value="">Select gender</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label
+                        for="pregnancy"
+                        id="pregnancyLabel"
+                    >
+                        🤰 Pregnancy
+                    </label>
+
+                    <select
+                        id="pregnancy"
+                        name="pregnancy"
+                    >
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+
+                    <small
+                        class="disabled-note"
+                        id="pregnancyNote"
+                    >
+                        Available for applicable adult female age.
+                    </small>
+                </div>
+
+                <div class="field">
+                    <label
+                        for="feeding"
+                        id="feedingLabel"
+                    >
+                        🍼 Breastfeeding
+                    </label>
+
+                    <select
+                        id="feeding"
+                        name="feeding"
+                    >
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+
+                    <small
+                        class="disabled-note"
+                        id="feedingNote"
+                    >
+                        Available for applicable adult female age.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="submit-area">
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="submitBtn"
+                >
+                    ✨ Get Herbal Recommendations
+                </button>
+            </div>
+
+            <div
+                class="note"
+                id="note"
+            >
+                🌱 Recommendations are based on similarity with
+                herbal information in the database. This system
+                provides educational information and is not a medical diagnosis.
+            </div>
+
+        </form>
+
+        <footer id="footer">
+            HerbalCare • Herbal Information Recommendation System
+        </footer>
+
+    </div>
+
+    <script>
+
+        const translations = {
+
+            English: {
+                badge: "✦ Personalized Herbal Guidance",
+                title: "Find the Right Herbal Information",
+                text: "Tell us about your health concern and symptoms. Our system will find plants with relevant uses from the herbal knowledge database.",
+                form: "Tell Us About Yourself",
+                health: "🩺 Health Concern",
+                symptoms: "🤧 Symptoms",
+                quick: "⚡ Quick Symptoms",
+                age: "🎂 Age",
+                gender: "👤 Gender",
+                pregnancy: "🤰 Pregnancy",
+                feeding: "🍼 Breastfeeding",
+                submit: "✨ Get Herbal Recommendations",
+                note: "🌱 Recommendations are based on similarity with herbal information in the database. This system provides educational information and is not a medical diagnosis.",
+                footer: "HerbalCare • Herbal Information Recommendation System",
+                healthPlaceholder: "Example: cold, cough, digestion...",
+                symptomsPlaceholder: "Describe your symptoms",
+                agePlaceholder: "Enter your age"
+            },
+
+            Telugu: {
+                badge: "✦ వ్యక్తిగత హెర్బల్ మార్గదర్శకం",
+                title: "సరైన హెర్బల్ సమాచారాన్ని కనుగొనండి",
+                text: "మీ ఆరోగ్య సమస్య మరియు లక్షణాలను నమోదు చేయండి. హెర్బల్ సమాచార డేటాబేస్ ఆధారంగా సంబంధిత మొక్కలను మా సిస్టమ్ సూచిస్తుంది.",
+                form: "మీ గురించి వివరాలు ఇవ్వండి",
+                health: "🩺 ఆరోగ్య సమస్య",
+                symptoms: "🤧 లక్షణాలు",
+                quick: "⚡ త్వరిత లక్షణాలు",
+                age: "🎂 వయస్సు",
+                gender: "👤 లింగం",
+                pregnancy: "🤰 గర్భధారణ",
+                feeding: "🍼 తల్లిపాలు ఇవ్వడం",
+                submit: "✨ హెర్బల్ సూచనలు పొందండి",
+                note: "🌱 సూచనలు డేటాబేస్‌లోని హెర్బల్ సమాచారం యొక్క సారూప్యత ఆధారంగా ఉంటాయి. ఈ సిస్టమ్ విద్యాపరమైన సమాచారం కోసం మాత్రమే మరియు వైద్య నిర్ధారణ కాదు.",
+                footer: "HerbalCare • హెర్బల్ సమాచార సిఫార్సు వ్యవస్థ",
+                healthPlaceholder: "ఉదాహరణ: జలుబు, దగ్గు, జీర్ణ సమస్య...",
+                symptomsPlaceholder: "మీ లక్షణాలను వివరించండి",
+                agePlaceholder: "మీ వయస్సును నమోదు చేయండి"
+            },
+
+            Hindi: {
+                badge: "✦ व्यक्तिगत हर्बल मार्गदर्शन",
+                title: "सही हर्बल जानकारी खोजें",
+                text: "अपनी स्वास्थ्य समस्या और लक्षण दर्ज करें। हमारा सिस्टम हर्बल जानकारी डेटाबेस के आधार पर संबंधित पौधों की जानकारी सुझाएगा।",
+                form: "अपने बारे में जानकारी दें",
+                health: "🩺 स्वास्थ्य समस्या",
+                symptoms: "🤧 लक्षण",
+                quick: "⚡ त्वरित लक्षण",
+                age: "🎂 आयु",
+                gender: "👤 लिंग",
+                pregnancy: "🤰 गर्भावस्था",
+                feeding: "🍼 स्तनपान",
+                submit: "✨ हर्बल सुझाव प्राप्त करें",
+                note: "🌱 सुझाव डेटाबेस में उपलब्ध हर्बल जानकारी की समानता पर आधारित हैं। यह सिस्टम केवल शैक्षिक जानकारी प्रदान करता है और चिकित्सा निदान नहीं है।",
+                footer: "HerbalCare • हर्बल जानकारी सिफारिश प्रणाली",
+                healthPlaceholder: "उदाहरण: सर्दी, खांसी, पाचन समस्या...",
+                symptomsPlaceholder: "अपने लक्षणों का वर्णन करें",
+                agePlaceholder: "अपनी आयु दर्ज करें"
+            }
+
+        };
+
+
+        function updateLanguage() {
+
+            const lang =
+                document.getElementById("language").value;
+
+            const t = translations[lang];
+
+            document.getElementById("badge").textContent =
+                t.badge;
+
+            document.getElementById("heroTitle").textContent =
+                t.title;
+
+            document.getElementById("heroText").textContent =
+                t.text;
+
+            document.getElementById("formTitle").textContent =
+                t.form;
+
+            document.getElementById("healthLabel").textContent =
+                t.health;
+
+            document.getElementById("symptomsLabel").textContent =
+                t.symptoms;
+
+            document.getElementById("quickTitle").textContent =
+                t.quick;
+
+            document.getElementById("ageLabel").textContent =
+                t.age;
+
+            document.getElementById("genderLabel").textContent =
+                t.gender;
+
+            document.getElementById("pregnancyLabel").textContent =
+                t.pregnancy;
+
+            document.getElementById("feedingLabel").textContent =
+                t.feeding;
+
+            document.getElementById("submitBtn").textContent =
+                t.submit;
+
+            document.getElementById("note").textContent =
+                t.note;
+
+            document.getElementById("footer").textContent =
+                t.footer;
+
+            document.getElementById("health_problem").placeholder =
+                t.healthPlaceholder;
+
+            document.getElementById("symptoms").placeholder =
+                t.symptomsPlaceholder;
+
+            document.getElementById("age").placeholder =
+                t.agePlaceholder;
+        }
+
+
+        function addSymptom(symptom, button) {
+
+            const input =
+                document.getElementById("symptoms");
+
+            let symptoms = input.value
+                .split(",")
+                .map(item => item.trim())
+                .filter(item => item);
+
+            if (symptoms.includes(symptom)) {
+
+                symptoms =
+                    symptoms.filter(
+                        item => item !== symptom
+                    );
+
+                button.classList.remove("active");
+
+            } else {
+
+                symptoms.push(symptom);
+
+                button.classList.add("active");
+            }
+
+            input.value =
+                symptoms.join(", ");
+        }
+
+
+        function updateMotherOptions() {
+
+            const age =
+                parseInt(
+                    document.getElementById("age").value
+                );
+
+            const gender =
+                document.getElementById("gender").value;
+
+            const pregnancy =
+                document.getElementById("pregnancy");
+
+            const feeding =
+                document.getElementById("feeding");
+
+            const pregnancyNote =
+                document.getElementById("pregnancyNote");
+
+            const feedingNote =
+                document.getElementById("feedingNote");
+
+            const applicable =
+                gender === "Female" &&
+                !isNaN(age) &&
+                age >= 18 &&
+                age <= 49;
+
+            pregnancy.disabled =
+                !applicable;
+
+            feeding.disabled =
+                !applicable;
+
+            pregnancyNote.classList.toggle(
+                "show",
+                !applicable
+            );
+
+            feedingNote.classList.toggle(
+                "show",
+                !applicable
+            );
+
+            if (!applicable) {
+
+                pregnancy.value = "";
+                feeding.value = "";
+
+            }
+        }
+
+
+        document
+            .getElementById("language")
+            .addEventListener(
+                "change",
+                updateLanguage
+            );
+
+
+        document
+            .getElementById("gender")
+            .addEventListener(
+                "change",
+                updateMotherOptions
+            );
+
+
+        document
+            .getElementById("age")
+            .addEventListener(
+                "input",
+                updateMotherOptions
+            );
+
+
+        updateLanguage();
+        updateMotherOptions();
+
+    </script>
+
+</body>
+</html>
