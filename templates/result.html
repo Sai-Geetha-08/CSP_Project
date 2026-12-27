@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HerbalCare - Recommendations</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green: #34784b;
+            --dark: #1f5733;
+            --light: #eef8ee;
+            --cream: #fff9e8;
+            --gold: #d39b2c;
+            --text: #29382e;
+            --muted: #6d786f;
+            --white: rgba(255,255,255,.94);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 5% 5%, #d9f3df, transparent 30%),
+                radial-gradient(circle at 95% 10%, #ffefc5, transparent 28%),
+                radial-gradient(circle at 80% 90%, #dcefe0, transparent 30%),
+                linear-gradient(135deg, #f7fff8, #fffdf5, #eef9f0);
+            background-size: 180% 180%;
+            animation: backgroundMove 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes backgroundMove {
+            from {
+                background-position: 0% 20%;
+            }
+            to {
+                background-position: 100% 80%;
+            }
+        }
+
+        body::before,
+        body::after {
+            position: fixed;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .13;
+            font-size: 75px;
+        }
+
+        body::before {
+            content: "🍃";
+            top: 18%;
+            left: 2%;
+            animation: floatLeaf 7s ease-in-out infinite;
+        }
+
+        body::after {
+            content: "🌿";
+            right: 2%;
+            bottom: 15%;
+            animation: floatLeaf 9s ease-in-out infinite reverse;
+        }
+
+        @keyframes floatLeaf {
+            0%,100% {
+                transform: translateY(0) rotate(-8deg);
+            }
+            50% {
+                transform: translateY(-25px) rotate(10deg);
+            }
+        }
+
+        .page {
+            width: min(1180px, 92%);
+            margin: auto;
+            padding: 35px 0 55px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+            animation: fadeDown .7s ease both;
+        }
+
+        .logo {
+            width: 72px;
+            height: 72px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(220,240,220,.9);
+            box-shadow: 0 12px 30px rgba(45,100,55,.12);
+            font-size: 37px;
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%,100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-6px) rotate(3deg);
+            }
+        }
+
+        h1 {
+            margin: 15px 0 8px;
+            color: var(--dark);
+            font-size: clamp(29px, 5vw, 42px);
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .audio-panel {
+            max-width: 900px;
+            margin: 0 auto 20px;
+            padding: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--white);
+            border: 1px solid #dcebdd;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(45,82,50,.09);
+            animation: fadeUp .7s .1s ease both;
+        }
+
+        .audio-panel label {
+            color: #315f42;
+            font-weight: bold;
+        }
+
+        .language-select {
+            padding: 10px 13px;
+            border: 2px solid #d8e6d6;
+            border-radius: 10px;
+            background: #f8fbf7;
+            color: #315f42;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .audio-btn {
+            border: none;
+            border-radius: 11px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .25s ease;
+        }
+
+        .audio-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(35,85,45,.14);
+        }
+
+        .listen-all {
+            background: var(--green);
+            color: white;
+        }
+
+        .stop-btn {
+            background: #fff0ed;
+            color: #a54838;
+        }
+
+        .filter-box {
+            max-width: 900px;
+            margin: 0 auto 25px;
+            animation: fadeUp .7s .2s ease both;
+        }
+
+        .filter-box input {
+            width: 100%;
+            padding: 14px 17px;
+            border: 2px solid #dce8da;
+            border-radius: 13px;
+            outline: none;
+            background: rgba(255,255,255,.92);
+            font-size: 15px;
+            transition: .25s ease;
+        }
+
+        .filter-box input:focus {
+            border-color: #6fa67a;
+            box-shadow: 0 0 0 4px rgba(71,122,80,.08);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .plant-card {
+            overflow: hidden;
+            background: rgba(255,255,255,.96);
+            border: 1px solid rgba(52,120,75,.13);
+            border-radius: 23px;
+            box-shadow: 0 12px 35px rgba(45,82,50,.10);
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease;
+            animation: cardAppear .7s ease both;
+        }
+
+        .plant-card:nth-child(2) {
+            animation-delay: .08s;
+        }
+
+        .plant-card:nth-child(3) {
+            animation-delay: .16s;
+        }
+
+        .plant-card:nth-child(4) {
+            animation-delay: .24s;
+        }
+
+        .plant-card:nth-child(5) {
+            animation-delay: .32s;
+        }
+
+        .plant-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 22px 45px rgba(45,82,50,.17);
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .image-wrap {
+            position: relative;
+            height: 245px;
+            overflow: hidden;
+            background: #eaf3e7;
+        }
+
+        .plant-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform .6s ease;
+        }
+
+        .plant-card:hover .plant-image {
+            transform: scale(1.07);
+        }
+
+        .image-wrap::after {
+            content: "🌿";
+            position: absolute;
+            right: 14px;
+            bottom: 9px;
+            font-size: 26px;
+            opacity: .7;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,.15));
+        }
+
+        .match {
+            position: absolute;
+            left: 14px;
+            bottom: 13px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.92);
+            color: #34784b;
+            box-shadow: 0 5px 15px rgba(0,0,0,.10);
+            font-size: 12px;
+            font-weight: bold;
+            backdrop-filter: blur(6px);
+        }
+
+        .card-content {
+            padding: 21px;
+        }
+
+        .plant-name {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .plant-name h2 {
+            color: #315f42;
+            font-size: 23px;
+        }
+
+        .scientific {
+            margin-top: 5px;
+            color: #78847b;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .use-title {
+            margin-top: 16px;
+            color: #315f42;
+            font-weight: bold;
+        }
+
+        .use-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .use-badge {
+            padding: 7px 10px;
+            border-radius: 15px;
+            background: #eef7ec;
+            color: #477a50;
+            font-size: 12px;
+            transition: .2s ease;
+        }
+
+        .use-badge:hover {
+            transform: translateY(-2px);
+            background: #e2f1df;
+        }
+
+        .plant-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .info-box {
+            padding: 13px;
+            border-radius: 12px;
+            background: #f8fbf7;
+            border: 1px solid #e5eee3;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #315f42;
+            font-size: 13px;
+        }
+
+        .info-box span {
+            color: #68736b;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .card-audio,
+        .details-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 11px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .22s ease;
+        }
+
+        .card-audio {
+            border: none;
+            background: #e8f4e5;
+            color: #315f42;
+        }
+
+        .card-audio:hover {
+            background: #d9ecd5;
+            transform: translateY(-2px);
+        }
+
+        .details-btn {
+            border: 1px solid #d8e6d6;
+            background: white;
+            color: #477a50;
+        }
+
+        .details-btn:hover {
+            background: #f5faf3;
+            transform: translateY(-2px);
+        }
+
+        .details {
+            display: none;
+            margin-top: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #fffaf0;
+            color: #655d49;
+            line-height: 1.6;
+            font-size: 13px;
+            animation: detailsOpen .3s ease both;
+        }
+
+        .details.show {
+            display: block;
+        }
+
+        @keyframes detailsOpen {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .details strong {
+            color: #6b5724;
+        }
+
+        .details p {
+            margin: 4px 0 10px;
+        }
+
+        .empty {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 40px 25px;
+            background: white;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(45,82,50,.10);
+            animation: fadeUp .7s ease both;
+        }
+
+        .empty h2 {
+            margin-bottom: 8px;
+            color: #315f42;
+        }
+
+        .empty p {
+            color: var(--muted);
+        }
+
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 28px auto 0;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #477a50;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: .25s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(45,100,55,.16);
+        }
+
+        .disclaimer {
+            margin-top: 30px;
+            padding: 16px;
+            border: 1px solid #f1df9b;
+            border-radius: 14px;
+            background: rgba(255,248,223,.94);
+            color: #695c28;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 750px) {
+
+            .page {
+                width: 93%;
+                padding-top: 25px;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .plant-info {
+                grid-template-columns: 1fr;
+            }
+
+            .audio-panel {
+                flex-direction: column;
+            }
+
+            .language-select,
+            .audio-btn {
+                width: 100%;
+            }
+
+            .image-wrap {
+                height: 220px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <div class="header">
+
+        <div class="logo">
+            🌿
+        </div>
+
+        <h1>
+            Your Herbal Suggestions
+        </h1>
+
+        <p>
+            Explore plants that may be relevant to the symptoms you entered.
+        </p>
+
+    </div>
+
+
+    {% if recommendations %}
+
+    <!-- AUDIO CONTROLS -->
+
+    <div class="audio-panel">
+
+        <label for="languageSelect">
+            🔊 Audio Language
+        </label>
+
+        <select
+            id="languageSelect"
+            class="language-select">
+
+            <option value="en-IN">
+                English
+            </option>
+
+            <option value="te-IN">
+                తెలుగు
+            </option>
+
+            <option value="hi-IN">
+                हिन्दी
+            </option>
+
+        </select>
+
+
+        <button
+            type="button"
+            class="audio-btn listen-all"
+            onclick="readAllRecommendations()">
+
+            🔊 Read All Recommendations
+
+        </button>
+
+
+        <button
+            type="button"
+            class="audio-btn stop-btn"
+            onclick="stopAudio()">
+
+            ⏹ Stop
+
+        </button>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <div class="filter-box">
+
+        <input
+            type="text"
+            id="plantSearch"
+            placeholder="🔎 Search these suggestions..."
+        >
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="results" id="results">
+
+        {% for item in recommendations %}
+
+        {% set plant = item.plant %}
+
+        <div
+            class="plant-card"
+            data-name="{{ plant[1]|lower }}"
+            data-uses="{{ plant[3]|lower }}"
+        >
+
+
+            <!-- PLANT IMAGE -->
+<!-- PLANT IMAGE -->
+
+<div class="image-wrap">
+
+    {% if plant[1] == 'Tulsi' %}
+
+    <img
+        class="plant-image"
+        src="https://i.pinimg.com/736x/7f/d6/49/7fd6497f09b4655a8df72b254ccd8b12.jpg?width=900"
+        alt="Tulsi">
+
+    {% elif plant[1] == 'Ginger' %}
+
+    <img
+        class="plant-image"
+        src="https://i.pinimg.com/1200x/56/07/0f/56070ff89734a69d0cb8ccbc92e9a54b.jpg?width=900"
+        alt="Ginger">
+
+    {% elif plant[1] == 'Turmeric' %}
+
+    <img
+        class="plant-image"
+        src="https://i.pinimg.com/736x/80/dd/d5/80ddd5131d73f94fe33bdb04e9e1214c.jpg?width=900"
+        alt="Turmeric">
+
+    {% elif plant[1] == 'Peppermint' %}
+
+    <img
+        class="plant-image"
+        src="https://i.pinimg.com/736x/c2/ea/ac/c2eaacf7dfe7b0239cf25a53a3e751c9.jpg?width=900"
+        alt="Peppermint">
+
+    {% elif plant[1] == 'Aloe Vera' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Aloe%20Vera%20plant.jpg?width=900"
+        alt="Aloe Vera">
+
+    {% elif plant[1] == 'Chamomile' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Matricaria%20chamomilla%20flowers.jpg?width=900"
+        alt="Chamomile">
+
+    {% elif plant[1] == 'Fenugreek' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Trigonella%20foenum-graecum.jpg?width=900"
+        alt="Fenugreek">
+
+    {% elif plant[1] == 'Cinnamon' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Cinnamomum%20verum%2C%20Cinnamon.jpg?width=900"
+        alt="Cinnamon">
+
+    {% elif plant[1] == 'Eucalyptus' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Eucalyptus%20globulus%20002.JPG?width=900"
+        alt="Eucalyptus">
+
+    {% elif plant[1] == 'Neem' %}
+
+    <img
+        class="plant-image"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Neem%20flowers%20with%20leaves.jpg?width=900"
+        alt="Neem">
+
+    {% elif plant[1] == 'Licorice' %}
+
+    <img
+        class="plant-image"
+        src="https://i.pinimg.com/736x/3f/7a/86/3f7a86b955ade8512ba23c1b16a58a54.jpg?width=900"
+        alt="Licorice">
+
+    {% elif plant[1] == 'Lemongrass' %}
+
+    <img
+        class="plant-image"
+         src="https://commons.wikimedia.org/wiki/Special:FilePath/Cymbopogon%20citratus%20plant.jpg?width=900"
+        alt="Lemongrass">
+
+    {% endif %}
+
+
+    <div class="match">
+
+        🧠 {{ item.match_level }}
+        Match · {{ item.percentage }}%
+
+    </div>
+
+</div>
+
+            <!-- CARD CONTENT -->
+
+            <div class="card-content">
+
+                <div class="plant-name">
+
+                    <div>
+
+                        <h2>
+                            {{ plant[1] }}
+                        </h2>
+
+                        <div class="scientific">
+                            {{ plant[2] }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="use-title">
+
+                    🌱 Commonly used for
+
+                </div>
+
+
+                <div class="use-badges">
+
+                    {% set use_list = plant[3].split(',') %}
+
+                    {% for use in use_list[:5] %}
+
+                    <span class="use-badge">
+
+                        {{ use.strip().replace('-', ' ')|title }}
+
+                    </span>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="plant-info">
+
+                    <div class="info-box">
+
+                        <strong>
+                            🌿 Forms
+                        </strong>
+
+                        <span>
+                            {{ plant[4] }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-box">
+
+                        <strong>
+                            ⚠️ Side Effects
+                        </strong>
+
+                        <span>
+                            {{ plant[5] }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AUDIO BUTTON -->
+
+                <button
+                    type="button"
+                    class="card-audio"
+                    onclick="speakPlant(this)"
+
+                    data-plant="{{ plant[1] }}"
+                    data-scientific="{{ plant[2] }}"
+                    data-uses="{{ plant[3] }}"
+                    data-forms="{{ plant[4] }}"
+                    data-sideeffects="{{ plant[5] }}"
+                    data-cautions="{{ plant[6] }}"
+                >
+
+                    🔊 Listen to this recommendation
+
+                </button>
+
+
+                <!-- SAFETY -->
+
+                <button
+                    type="button"
+                    class="details-btn"
+                    onclick="toggleDetails(this)"
+                >
+
+                    👁️ Show safety information
+
+                </button>
+
+
+                <div class="details">
+
+                    <strong>
+                        How it is commonly used:
+                    </strong>
+
+                    <p>
+                        {{ plant[4] }}
+                    </p>
+
+
+                    <strong>
+                        Side effects:
+                    </strong>
+
+                    <p>
+                        {{ plant[5] }}
+                    </p>
+
+
+                    <strong>
+                        Cautions:
+                    </strong>
+
+                    <p>
+                        {{ plant[6] }}
+                    </p>
+
+                </div>
+
+
+                <!-- DATABASE TRANSLATIONS -->
+
+                <script type="application/json"
+                        class="telugu-data">
+
+                    {{ plant[7] | safe }}
+
+                </script>
+
+
+                <script type="application/json"
+                        class="hindi-data">
+
+                    {{ plant[8] | safe }}
+
+                </script>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="disclaimer">
+
+        <strong>
+            Important:
+        </strong>
+
+        This system provides educational herbal information based on
+        semantic similarity. It is not a medical diagnosis or a substitute
+        for professional medical advice. Always check safety information
+        before using any herb.Consult doctors or qualified healthcare professionals for personalized guidance incase of serious symptoms or conditions.
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- EMPTY RESULT -->
+
+    <div class="empty">
+
+        <h2>
+            🌿 No strong suggestions found
+        </h2>
+
+        <p>
+            Try describing your symptoms using a few more words.
+        </p>
+
+        <a href="/" class="back-btn">
+            ← Try Again
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <a href="/" class="back-btn">
+        ← New Search
+    </a>
+
+</div>
+
+
+<script>
+
+    /* ---------------------------------------------
+       LANGUAGE
+    --------------------------------------------- */
+
+    let currentLanguage = "en";
+
+
+    const translations = {
+
+        en: {
+            title: "Your Herbal Suggestions",
+            subtitle:
+                "Explore plants that may be relevant to the symptoms you entered.",
+            audio: "🔊 Audio Language",
+            read: "🔊 Read All Recommendations",
+            stop: "⏹ Stop",
+            search: "🔎 Search these suggestions...",
+            uses: "🌱 Commonly used for",
+            forms: "🌿 Forms",
+            sideEffects: "⚠️ Side Effects",
+            listen: "🔊 Listen to this recommendation",
+            details: "👁️ Show safety information",
+            hide: "👁️ Hide safety information",
+            common: "How it is commonly used:",
+            caution: "Cautions:",
+            important: "Important:"
+        },
+
+        te: {
+            title: "మీ మూలికల సిఫార్సులు",
+            subtitle:
+                "మీరు నమోదు చేసిన లక్షణాలకు సంబంధించిన మొక్కలను అన్వేషించండి.",
+            audio: "🔊 ఆడియో భాష",
+            read: "🔊 అన్ని సిఫార్సులు వినండి",
+            stop: "⏹ ఆపండి",
+            search: "🔎 సిఫార్సులను వెతకండి...",
+            uses: "🌱 సాధారణంగా ఉపయోగించేది",
+            forms: "🌿 రూపాలు",
+            sideEffects: "⚠️ దుష్ప్రభావాలు",
+            listen: "🔊 ఈ సిఫార్సును వినండి",
+            details: "👁️ భద్రతా సమాచారాన్ని చూపించండి",
+            hide: "👁️ భద్రతా సమాచారాన్ని దాచండి",
+            common: "సాధారణంగా ఉపయోగించే విధానం:",
+            caution: "జాగ్రత్తలు:",
+            important: "ముఖ్యమైనది:"
+        },
+
+        hi: {
+            title: "आपके हर्बल सुझाव",
+            subtitle:
+                "आपके द्वारा दर्ज किए गए लक्षणों से संबंधित पौधों को देखें।",
+            audio: "🔊 ऑडियो भाषा",
+            read: "🔊 सभी सुझाव सुनें",
+            stop: "⏹ रोकें",
+            search: "🔎 सुझाव खोजें...",
+            uses: "🌱 सामान्य उपयोग",
+            forms: "🌿 रूप",
+            sideEffects: "⚠️ दुष्प्रभाव",
+            listen: "🔊 इस सुझाव को सुनें",
+            details: "👁️ सुरक्षा जानकारी दिखाएँ",
+            hide: "👁️ सुरक्षा जानकारी छिपाएँ",
+            common: "सामान्य रूप से उपयोग करने का तरीका:",
+            caution: "सावधानियाँ:",
+            important: "महत्वपूर्ण:"
+        }
+
+    };
+
+
+    function selectedLanguage() {
+
+        const value =
+            document.getElementById(
+                "languageSelect"
+            ).value;
+
+        if (value === "te-IN") {
+            return "te";
+        }
+
+        if (value === "hi-IN") {
+            return "hi";
+        }
+
+        return "en";
+    }
+
+
+    document
+        .getElementById("languageSelect")
+        .addEventListener(
+            "change",
+            function() {
+
+                currentLanguage =
+                    selectedLanguage();
+
+                updateLanguage();
+
+            }
+        );
+
+
+    /* ---------------------------------------------
+       DATABASE TRANSLATIONS
+    --------------------------------------------- */
+function getPlantTranslation(card) {
+
+    const button = card.querySelector(".card-audio");
+
+    if (currentLanguage === "en") {
+
+        return {
+            name: button.dataset.plant,
+            scientific: button.dataset.scientific,
+            uses: button.dataset.uses,
+            forms: button.dataset.forms,
+            sideEffects: button.dataset.sideeffects,
+            cautions: button.dataset.cautions
+        };
+
+    }
+
+    const selector =
+        currentLanguage === "te"
+            ? ".telugu-data"
+            : ".hindi-data";
+
+    const element =
+        card.querySelector(selector);
+
+    if (!element) {
+        return null;
+    }
+
+    try {
+
+        const data =
+            JSON.parse(
+                element.textContent.trim()
+            );
+
+        return {
+            name: data.name,
+            scientific: data.scientific,
+            uses: data.uses,
+            forms: data.forms,
+            sideEffects:
+                data.side_effects,
+            cautions: data.cautions
+        };
+
+    } catch (error) {
+
+        console.error(
+            "Translation data error:",
+            error
+        );
+
+        return null;
+    }
+}
+    /* ---------------------------------------------
+       UPDATE LANGUAGE
+    --------------------------------------------- */
+function updateLanguage() {
+
+    const text =
+        translations[currentLanguage];
+
+    document.querySelector("h1")
+        .textContent = text.title;
+
+    document.querySelector(".header p")
+        .textContent = text.subtitle;
+
+    document.querySelector(
+        ".audio-panel label"
+    ).textContent = text.audio;
+
+    document.querySelector(
+        ".listen-all"
+    ).textContent = text.read;
+
+    document.querySelector(
+        ".stop-btn"
+    ).textContent = text.stop;
+
+    document.getElementById(
+        "plantSearch"
+    ).placeholder = text.search;
+
+    document.querySelectorAll(
+        ".use-title"
+    ).forEach(function(element) {
+
+        element.textContent = text.uses;
+
+    });
+
+    document.querySelectorAll(
+        ".card-audio"
+    ).forEach(function(button) {
+
+        button.textContent = text.listen;
+
+    });
+
+    document.querySelectorAll(
+        ".details-btn"
+    ).forEach(function(button) {
+
+        if (!button.dataset.open) {
+            button.textContent =
+                text.details;
+        }
+
+    });
+
+    document.querySelectorAll(
+        ".plant-card"
+    ).forEach(function(card) {
+
+        const data =
+            getPlantTranslation(card);
+
+        if (!data) {
+            return;
+        }
+
+        card.querySelector("h2")
+            .textContent = data.name;
+
+        card.querySelector(
+            ".scientific"
+        ).textContent = data.scientific;
+
+        card.querySelector(
+            ".info-box:nth-child(1) span"
+        ).textContent = data.forms;
+
+        card.querySelector(
+            ".info-box:nth-child(2) span"
+        ).textContent = data.sideEffects;
+
+        const details =
+            card.querySelector(".details");
+
+        const paragraphs =
+            details.querySelectorAll("p");
+
+        if (paragraphs.length >= 3) {
+
+            paragraphs[0].textContent =
+                data.forms;
+
+            paragraphs[1].textContent =
+                data.sideEffects;
+
+            paragraphs[2].textContent =
+                data.cautions;
+        }
+
+    });
+}
+
+
+    /* ---------------------------------------------
+       SEARCH
+    --------------------------------------------- */
+
+    document
+        .getElementById("plantSearch")
+        .addEventListener(
+            "input",
+            function() {
+
+                const query =
+                    this.value
+                        .toLowerCase()
+                        .trim();
+
+
+                document.querySelectorAll(
+                    ".plant-card"
+                ).forEach(function(card) {
+
+                    const text =
+                        card.textContent
+                            .toLowerCase();
+
+
+                    card.style.display =
+                        text.includes(query)
+                            ? ""
+                            : "none";
+
+                });
+
+            }
+        );
+
+
+    /* ---------------------------------------------
+       DETAILS
+    --------------------------------------------- */
+
+    function toggleDetails(button) {
+
+        const details =
+            button.nextElementSibling;
+
+
+        details.classList.toggle("show");
+
+
+        const open =
+            details.classList.contains("show");
+
+
+        button.dataset.open =
+            open ? "true" : "";
+
+
+        const text =
+            translations[currentLanguage];
+
+
+        button.textContent =
+            open
+                ? text.hide
+                : text.details;
+
+    }
+
+
+    /* ---------------------------------------------
+       SPEAK ONE PLANT
+    --------------------------------------------- */
+
+    function speakPlant(button) {
+
+        stopAudio();
+
+
+        const card =
+            button.closest(".plant-card");
+
+
+        let data =
+            getPlantTranslation(card);
+
+
+        if (!data) {
+
+            data = {
+
+                name:
+                    button.dataset.plant,
+
+                scientific:
+                    button.dataset.scientific,
+
+                uses:
+                    button.dataset.uses,
+
+                forms:
+                    button.dataset.forms,
+
+                sideEffects:
+                    button.dataset.sideeffects,
+
+                cautions:
+                    button.dataset.cautions
+
+            };
+
+        }
+
+
+        const text =
+            data.name + ". " +
+            data.scientific + ". " +
+            translations[currentLanguage].uses +
+            ". " +
+            data.uses + ". " +
+            translations[currentLanguage].forms +
+            ". " +
+            data.forms + ". " +
+            translations[currentLanguage].sideEffects +
+            ". " +
+            data.sideEffects + ". " +
+            translations[currentLanguage].caution +
+            ". " +
+            data.cautions;
+
+
+        speakText(text);
+
+    }
+
+
+    /* ---------------------------------------------
+       READ ALL
+    --------------------------------------------- */
+
+    function readAllRecommendations() {
+
+        stopAudio();
+
+
+        let completeText = "";
+
+
+        document.querySelectorAll(
+            ".plant-card"
+        ).forEach(function(card) {
+
+            if (
+                card.style.display === "none"
+            ) {
+                return;
+            }
+
+
+            const data =
+                getPlantTranslation(card);
+
+
+            if (!data) {
+                return;
+            }
+
+
+            completeText +=
+                data.name + ". " +
+                data.scientific + ". " +
+                translations[currentLanguage].uses +
+                ". " +
+                data.uses + ". " +
+                translations[currentLanguage].forms +
+                ". " +
+                data.forms + ". " +
+                translations[currentLanguage].sideEffects +
+                ". " +
+                data.sideEffects + ". " +
+                translations[currentLanguage].caution +
+                ". " +
+                data.cautions + ". ";
+
+        });
+
+
+        if (completeText.trim()) {
+            speakText(completeText);
+        }
+
+    }
+
+
+    /* ---------------------------------------------
+       SPEECH SYNTHESIS
+    --------------------------------------------- */
+
+    function speakText(text) {
+
+        if (
+            !("speechSynthesis" in window)
+        ) {
+
+            alert(
+                "Speech synthesis is not supported in this browser."
+            );
+
+            return;
+        }
+
+
+        window.speechSynthesis.cancel();
+
+
+        const utterance =
+            new SpeechSynthesisUtterance(text);
+
+
+        const language =
+            document.getElementById(
+                "languageSelect"
+            ).value;
+
+
+        utterance.lang = language;
+        utterance.rate = .9;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+
+        const voices =
+            window.speechSynthesis.getVoices();
+
+
+        const voice =
+            voices.find(function(item) {
+
+                return item.lang
+                    .toLowerCase()
+                    .startsWith(
+                        language.substring(0,2)
+                    );
+
+            });
+
+
+        if (voice) {
+            utterance.voice = voice;
+        }
+
+
+        window.speechSynthesis.speak(
+            utterance
+        );
+
+    }
+
+
+    /* ---------------------------------------------
+       STOP AUDIO
+    --------------------------------------------- */
+
+    function stopAudio() {
+
+        if (
+            "speechSynthesis" in window
+        ) {
+
+            window.speechSynthesis.cancel();
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
